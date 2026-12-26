@@ -350,4 +350,29 @@ describe('the real spec snapshot', () => {
   it('builds a search index entry per operation', () => {
     expect(buildSearchIndex(real)).toHaveLength(real.stats.operations);
   });
+  it('pages every shop list, including packages, client packages and templates', () => {
+    for (const id of ['listPackages', 'listClientPackages', 'listTemplates']) {
+      const names = real.operations.find((o) => o.id === id)!.parameters.map((p) => p.name);
+      expect(names, id).toEqual(expect.arrayContaining(['limit', 'cursor']));
+    }
+  });
+  it('lets a client reschedule against their own booking, and names the client export file', () => {
+    for (const id of ['getPublicSlots', 'getPublicAvailability'])
+      expect(
+        real.operations.find((o) => o.id === id)!.parameters.map((p) => p.name),
+        id
+      ).toContain('rescheduleRef');
+    const exp = real.operations.find((o) => o.id === 'exportClientData')!;
+    expect(exp.responses.find((r) => r.status === '200')!.headers.map((h) => h.name)).toContain('Content-Disposition');
+  });
+  it('carries the shop status on the shop and the snapshot', () => {
+    const shop = real.components.schemas.ShopSelf;
+    expect(shop.properties?.status.enum).toEqual(['pending', 'trial', 'active', 'suspended']);
+    expect(shop.required).toContain('status');
+  });
+  it('keeps the guides to the published cut: hidden things stay out of the text', () => {
+    const text = publicSpecText(fullText);
+    expect(text).not.toMatch(/X-Zamu-Forward-Secret|CLIENT_IP_FORWARD_SECRETS|X-Zamu-Client-IP/i);
+    expect(real.tags.some((t) => /support access/i.test(t.name))).toBe(false);
+  });
 });

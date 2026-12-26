@@ -117,8 +117,15 @@ export default function Overview() {
           Ids are UUIDs. Human references are text: booking <code>ZM-4F9QK</code>, review code <code>RV-8KQ2M</code>.
         </li>
         <li>
-          Lists take <code>limit</code> (default 50, at most 200) and <code>cursor</code> and answer{' '}
-          <code>{'{ "data": [...], "next_cursor": "..." | null }'}</code>.
+          Every list takes <code>limit</code> (default 50, at most 200) and <code>cursor</code> and answers{' '}
+          <code>{'{ "data": [...], "next_cursor": "..." | null }'}</code>, packages, client packages and templates
+          included. A <code>limit</code> under 1 or over 200 is brought into range, never refused. Pass the{' '}
+          <code>next_cursor</code> of one page as <code>cursor</code> for the next, until it is <code>null</code>.
+        </li>
+        <li>
+          A <code>POST</code> with <code>Content-Type: application/json</code> and an empty (or blank) body is read as{' '}
+          <code>{'{}'}</code>. A body that has content is parsed as usual, and an operation with required fields still
+          answers 422.
         </li>
         <li>
           Send <code>X-Request-Id</code> (up to 80 characters). It is echoed back, logged and stored on the audit entry.

@@ -59,7 +59,7 @@ Add an entry at the top of `content/changelog.ts`. Plain words, what the API doe
 Set on the deployment, not in the repository:
 
 - `NEXT_PUBLIC_SITE_URL`: the public address, for canonical links and the sitemap. Until it is set, links point at `http://localhost:3000`.
-- `NEXT_PUBLIC_CONTACT_EMAIL`: where key requests go. While it is empty or not an email address, `/request-access` shows the request checklist and says no contact address is published; it never shows a made-up one. (This name is not in `.env.example` yet; add it there.)
+- `NEXT_PUBLIC_CONTACT_EMAIL`: where key requests go. While it is empty or not an email address, `/request-access` shows the request checklist and says no contact address is published; it never shows a made-up one. (This name is not in `.env.example`; the owner adds it there.)
 
 ## Not done
 

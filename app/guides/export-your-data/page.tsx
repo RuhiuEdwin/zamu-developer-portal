@@ -90,6 +90,15 @@ export default function ExportYourData() {
         <li>Each export is audited with counts and dates only, not the rows.</li>
       </ul>
 
+      <h2>One client, as JSON</h2>
+      <p>
+        <code>exportClientData</code> answers a client&apos;s request for what the shop holds about them, as JSON. The
+        answer is sent as a download: <code>Content-Disposition</code> is{' '}
+        <code>attachment; filename=&quot;zamu-client-&lt;first 8 characters of the client id&gt;.json&quot;</code>. The
+        name carries no name or phone number, so it is safe to keep in a folder or a ticket. Owner only.
+      </p>
+      <OpExample id="exportClientData" />
+
       <h2>When the plan shortens your range</h2>
       <p>
         On a plan that limits report history (Starter reaches back 7 days), the bookings export cuts the start of your

@@ -63,7 +63,8 @@ export default function TakeABooking() {
             The shop&apos;s page data gives you what you need to build a form: its <code>services</code> (each with{' '}
             <code>id</code>, <code>mins</code>, <code>price</code>, an optional <code>deposit</code> and{' '}
             <code>who</code>, the ids of people who do it), its <code>team</code>, its intake questions, and its{' '}
-            <code>policy</code> (<code>cancelHours</code>, <code>leadMinutes</code>). A suspended shop answers 404.
+            <code>policy</code> (<code>cancelHours</code>, <code>leadMinutes</code>). A shop that is pending approval,
+            suspended or unknown answers the same 404, so a visitor cannot tell which.
           </p>
           <p>
             <strong>Show the price a person charges.</strong> <code>prices</code> maps each person id to what that
@@ -181,6 +182,22 @@ export default function TakeABooking() {
           </p>
           <OpExample id="getPublicBooking" />
           <OpExample id="updatePublicBooking" />
+          <p>
+            <strong>Offer the client their own time again.</strong> When a client is choosing a new time, pass the
+            booking&apos;s reference as <code>rescheduleRef</code> to the slots (and availability) call. That booking is
+            left out of the busy times, so its current time is offered again alongside the others, and the client can
+            keep it or move a little. The reference is the secret they already hold, so nothing else is asked. A
+            reference that is unknown, malformed, cancelled or from another shop changes nothing and is not an error:
+            you get the ordinary list.
+          </p>
+          <CodeBlock
+            label="Slots for a reschedule"
+            code={`GET /v1/public/shops/fade-factory/slots?service=<id>&practitioner=any&date=2026-10-31&rescheduleRef=ZM-4F9QK8TA`}
+          />
+          <p>
+            A paid, confirmed booking that is moved goes back to <code>pending</code> for the shop to confirm; the
+            deposit stays paid and is not asked for again.
+          </p>
         </li>
       </ol>
 

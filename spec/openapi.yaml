@@ -4058,6 +4058,11 @@ paths:
       responses:
         "200":
           description: OK
+          headers:
+            Content-Disposition:
+              description: attachment; filename="zamu-client-<first 8 characters of the client id>.json". The file name carries no name or phone number.
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -11134,6 +11139,8 @@ paths:
           schema:
             type: string
             format: uuid
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
         - name: all
           in: query
           schema:
@@ -11372,6 +11379,8 @@ paths:
           schema:
             type: string
             format: uuid
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/XZamuActor"
         - $ref: "#/components/parameters/XZamuEpoch"
         - $ref: "#/components/parameters/XZamuImp"
@@ -11532,6 +11541,8 @@ paths:
           schema:
             type: string
             format: uuid
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/XZamuActor"
         - $ref: "#/components/parameters/XZamuEpoch"
         - $ref: "#/components/parameters/XZamuImp"
@@ -12081,7 +12092,7 @@ components:
     Limit:
       name: limit
       in: query
-      description: Page size. Default 50, at most 200.
+      description: "Page size. Default 50, at most 200: a larger or smaller number is brought into that range, not refused."
       schema:
         type: integer
         minimum: 1
@@ -13602,11 +13613,20 @@ components:
         timezone:
           type: string
           example: Africa/Nairobi
+        status:
+          type: string
+          enum:
+            - pending
+            - trial
+            - active
+            - suspended
+          description: "pending: signed up and waiting for approval, so the public booking page answers 404 and there is no link to share yet (E2E report 2, D5). trial and active: the page is live. suspended: the people of the shop cannot sign in."
       required:
         - id
         - name
         - slug
         - timezone
+        - status
     Clock:
       type: object
       properties:

@@ -49,11 +49,20 @@ export default function Waitlist() {
         same code.
       </p>
 
+      <h2>Leave or decline: no body needed</h2>
+      <p>
+        Leaving and declining take only the code in the path. A client that always sends{' '}
+        <code>Content-Type: application/json</code> may send an empty body; it is read as <code>{'{}'}</code>. Joining
+        is different: it has required fields, so an empty body answers 422 <code>validation_failed</code>. The three
+        code routes (read, leave and decline) share one limit of 120 an hour per address.
+      </p>
+      <OpExample id="declinePublicWaitlistOffer" response="200" />
+
       <h2>Claim the time</h2>
       <p>
         A claim books exactly as an online booking would, so a deposit may be asked. Send an{' '}
-        <code>Idempotency-Key</code>. 410 <code>gone</code> means the offer ended and the client stays on the list; 409{' '}
-        <code>slot_taken</code> means the time went anyway.
+        <code>Idempotency-Key</code>. A claim has no body to send. 410 <code>gone</code> means the offer ended and the
+        client stays on the list; 409 <code>slot_taken</code> means the time went anyway.
       </p>
       <OpExample id="claimPublicWaitlistOffer" response="201" />
       <p>

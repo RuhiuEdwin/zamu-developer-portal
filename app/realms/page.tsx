@@ -72,7 +72,8 @@ export default function Realms() {
       <p>
         What the booking pages need and nothing more: list shops, read one shop&apos;s page data, list free times,
         create a booking, read it back, cancel or reschedule it, join a waitlist and leave a review. Responses contain
-        public fields only, never a phone number, email, hash, token, commission or plan. A suspended shop answers 404.
+        public fields only, never a phone number, email, hash, token, commission or plan. A shop that is pending,
+        suspended or unknown answers the same 404.
       </p>
       <p>
         Field names here are camelCase (<code>shopSlug</code>, <code>clientFirstName</code>, <code>cancelHours</code>),
@@ -95,6 +96,54 @@ export default function Realms() {
         Each operation lists the permission it needs (for example <code>bookings:own</code>, where <code>own</code>{' '}
         means a team member may act only on their own bookings) and the audit action it writes. Every change writes an
         audit entry in the same transaction.
+      </p>
+      <h3 id="shop-status">Shop status</h3>
+      <p>
+        <code>getShop</code> and the <code>shop</code> object in <code>getSnapshot</code> carry <code>status</code>, one
+        of four values. Read it to decide what the dashboard shows; do not probe the public page for it.
+      </p>
+      <div className="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>status</th>
+              <th>What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code style={{ overflowWrap: 'normal' }}>pending</code>
+              </td>
+              <td>
+                Signed up and waiting for approval. The public booking page answers 404, so there is no link to share
+                yet.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code style={{ overflowWrap: 'normal' }}>trial</code>
+              </td>
+              <td>The booking page is live.</td>
+            </tr>
+            <tr>
+              <td>
+                <code style={{ overflowWrap: 'normal' }}>active</code>
+              </td>
+              <td>The booking page is live.</td>
+            </tr>
+            <tr>
+              <td>
+                <code style={{ overflowWrap: 'normal' }}>suspended</code>
+              </td>
+              <td>The people of the shop cannot sign in.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The public page gives the same 404 for a pending shop as for one that does not exist, which is why a visitor
+        cannot tell them apart. Only the signed-in owner&apos;s dashboard can read <code>pending</code>.
       </p>
       <p>
         <Link href="/reference">Browse the shop tags</Link> in the reference sidebar.

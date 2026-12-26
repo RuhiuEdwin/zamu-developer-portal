@@ -40,6 +40,15 @@ export default function Packages() {
       </p>
       <OpExample id="createPackage" response="201" />
 
+      <h2>List packages and sales</h2>
+      <p>
+        <code>listPackages</code> and <code>listClientPackages</code> are paged like every other list: send{' '}
+        <code>limit</code> (default 50, at most 200; a number outside that is brought into range) and the{' '}
+        <code>next_cursor</code> of the last page as <code>cursor</code>, and stop when it is <code>null</code>. A
+        client that read the whole list before may now receive a first page of 50, so follow the cursor.
+      </p>
+      <OpExample id="listPackages" response="200" />
+
       <h2>Record a sale</h2>
       <p>
         The sale copies the package, so later edits never change it, and sets the last day. Say how the shop was paid in{' '}

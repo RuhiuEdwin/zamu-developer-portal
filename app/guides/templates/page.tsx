@@ -32,6 +32,11 @@ export default function Templates() {
       />
 
       <h2>List the presets</h2>
+      <p>
+        The list takes <code>limit</code> and <code>cursor</code> like every list (default 50, at most 200). There are
+        six presets, so one page holds them all, but follow <code>next_cursor</code> until it is <code>null</code> in
+        case more are added.
+      </p>
       <OpExample id="listTemplates" response="200" />
 
       <h2>Apply one</h2>

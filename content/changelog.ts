@@ -10,6 +10,20 @@ export type ChangelogEntry = { date: string; title: string; summary: string; ite
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-26',
+    title: 'Paging on every list, empty JSON bodies, shop status and rescheduling your own slot',
+    summary: 'Fixes from the second live run (decisions D97 to D103). No new operations.',
+    items: [
+      'listPackages, listClientPackages and listTemplates now take limit and cursor and answer a page with next_cursor, like every other list. A limit under 1 or over 200 is brought into range, never refused. Read the whole list by following next_cursor until it is null.',
+      'An empty (or blank) body sent with Content-Type: application/json is read as {}. Decline and leave on the waitlist work from a client that always sets that header. A body with content is parsed as before, and an operation with required fields still answers 422.',
+      'exportClientData answers with Content-Disposition: attachment; filename="zamu-client-<first 8 characters of the client id>.json". The name carries no name or phone number.',
+      "getShop and the shop in getSnapshot carry status: pending (waiting for approval; the public page answers 404), trial, active or suspended (the shop's people cannot sign in). The public page still gives the same 404 for a pending shop as for an unknown one.",
+      "getPublicSlots and getPublicAvailability take rescheduleRef, the reference of the client's own booking. That booking is left out of the busy times, so its current time is offered again. An unknown, malformed, cancelled or other-shop reference changes nothing and is not an error.",
+      'A paid, confirmed booking that a client moves goes back to pending for the shop to confirm; the deposit stays paid and is not asked for again.',
+      "Opening hours that sign-up wrote as a placeholder no longer count as chosen, so a new shop's checklist item stays open and a template applies its hours."
+    ]
+  },
+  {
+    date: '2026-12-26',
     title: 'Documentation brought up to date',
     summary:
       'This site now shows the public and shop parts of the API as they are today: 130 of the 233 operations, with the plan terms and feature guides.',
