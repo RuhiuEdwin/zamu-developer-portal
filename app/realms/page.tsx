@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Callout } from '@/components/Callout';
 import { getSpec } from '@/lib/spec';
 
 export const metadata: Metadata = {
   title: 'Realms',
-  description: 'The public, shop and admin namespaces of the Zamu API.'
+  description: 'The public and shop namespaces of the Zamu API.'
 };
 
 export default function Realms() {
@@ -16,8 +15,8 @@ export default function Realms() {
       <p className="eyebrow">Start</p>
       <h1>Realms</h1>
       <p className="lead">
-        One API, three audiences. Each has its own key, its own namespace and its own rules. A key for one audience is
-        refused on another audience&apos;s namespace with 403.
+        One API, two audiences for outside builders. Each has its own key, its own namespace and its own rules. A key
+        for one audience is refused on the other&apos;s namespace with 403.
       </p>
 
       <div className="tablewrap">
@@ -60,38 +59,25 @@ export default function Realms() {
               </td>
               <td>{n.shop}</td>
             </tr>
-            <tr>
-              <td>Admin (internal)</td>
-              <td>
-                <code>/v1/admin</code>
-              </td>
-              <td>
-                <code>admin</code>
-              </td>
-              <td>
-                A Zamu staff member, named by <code>X-Zamu-Actor</code>
-              </td>
-              <td>{n.admin}</td>
-            </tr>
           </tbody>
         </table>
       </div>
       <p className="muted small">
-        Also in the spec and outside the three realms: <code>/v1/auth</code> ({n.auth}, sign-in codes for the two
-        portals), <code>/v1/webhooks</code> ({n.callbacks}, provider callbacks) and <code>/v1/health</code> ({n.system}
-        ).
+        Also published: <code>/v1/auth</code> ({n.auth}, sign-in codes and sessions) and <code>/v1/health</code> (
+        {n.system}). The API has more routes for the Zamu staff console and for payment and messaging providers. They
+        are not for outside builders and are not documented here.
       </p>
 
       <h2 id="public">Public: /v1/public</h2>
       <p>
         What the booking pages need and nothing more: list shops, read one shop&apos;s page data, list free times,
-        create a booking, read it back, cancel or reschedule it, and leave a review. Responses contain public fields
-        only, never a phone number, email, hash, token, commission or plan. A suspended shop answers 404.
+        create a booking, read it back, cancel or reschedule it, join a waitlist and leave a review. Responses contain
+        public fields only, never a phone number, email, hash, token, commission or plan. A suspended shop answers 404.
       </p>
       <p>
         Field names here are camelCase (<code>shopSlug</code>, <code>clientFirstName</code>, <code>cancelHours</code>),
-        because the booking app already reads them that way. The client&apos;s address matters for rate limits, so the
-        public key may send <code>X-Forwarded-For</code>, trusted only for public keys on the key&apos;s IP allowlist.
+        because the booking app already reads them that way. Rate limits are counted per address; see{' '}
+        <Link href="/guides/rate-limits-and-idempotency">Rate limits and Idempotency-Key</Link>.
       </p>
       <p>
         <Link href="/reference/public-booking">Public reference</Link> ·{' '}
@@ -101,9 +87,9 @@ export default function Realms() {
       <h2 id="shop">Shop: /v1/shops/{'{shopId}'}</h2>
       <p>
         The shop dashboard&apos;s read and write model: overview and reports, settings, money, team, services, bookings,
-        the walk-in line, clients, and support access. Field names are snake_case. The API loads the person named by{' '}
-        <code>X-Zamu-Actor</code>, checks they are active, and takes their role, shop and permissions from the database.
-        Nothing a caller sends decides what the actor may do.
+        the walk-in line, clients, recurring series, packages, templates and the calendar feed. Field names are
+        snake_case. The API loads the person named by <code>X-Zamu-Actor</code>, checks they are active, and takes their
+        role, shop and permissions from the database. Nothing a caller sends decides what the actor may do.
       </p>
       <p>
         Each operation lists the permission it needs (for example <code>bookings:own</code>, where <code>own</code>{' '}
@@ -112,20 +98,6 @@ export default function Realms() {
       </p>
       <p>
         <Link href="/reference">Browse the shop tags</Link> in the reference sidebar.
-      </p>
-
-      <h2 id="admin">Admin: /v1/admin</h2>
-      <Callout kind="internal" title="Internal">
-        The admin realm serves the Zamu staff console: shops, partners, staff, cases, refunds, settlements,
-        verification, flags, broadcasts and the audit log. It is documented because it is in the spec, but it is not
-        part of the integration surface, and every operation is marked internal and collapsed by default in the
-        reference.
-      </Callout>
-      <p>
-        A partner asking about another partner&apos;s shop gets 404, never 403, so it cannot learn the record exists.
-      </p>
-      <p>
-        <Link href="/reference/admin-shops">Admin reference</Link>
       </p>
     </div>
   );

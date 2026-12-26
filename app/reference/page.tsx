@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Callout } from '@/components/Callout';
-import { getSpec } from '@/lib/spec';
+import { getSpec, getSpecCounts } from '@/lib/spec';
 
 export const metadata: Metadata = {
   title: 'API reference',
@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 
 export default function ReferencePage() {
   const spec = getSpec();
+  const counts = getSpecCounts();
   const open = spec.realms.filter((r) => !r.internal);
   const internal = spec.realms.filter((r) => r.internal);
   return (
@@ -18,8 +19,13 @@ export default function ReferencePage() {
       <h1>API reference</h1>
       <p className="lead">
         Generated from the API&apos;s <code>openapi.yaml</code> (OpenAPI {spec.openapi}, API version {spec.version})
-        when this site is built. {spec.stats.operations} operations in {spec.stats.tags} groups. Use the search box to
-        jump to an operation by name or path.
+        when this site is built. {spec.stats.operations} operations in {spec.stats.tags} groups. The whole API has{' '}
+        {counts.total}; the other {counts.hidden} belong to the Zamu staff console, the staff hand-off into a shop and
+        provider callbacks, and are not published. Use the search box to jump to an operation by name or path. The{' '}
+        <a href="/openapi.yaml" download>
+          public openapi.yaml
+        </a>{' '}
+        is the same file this page is built from.
       </p>
       <ul className="stats">
         <li className="stat">
@@ -28,11 +34,11 @@ export default function ReferencePage() {
         </li>
         <li className="stat">
           <b>{spec.stats.byStatus['built-ui'] ?? 0}</b>
-          <span>used by an app today</span>
+          <span>used by a Zamu app today</span>
         </li>
         <li className="stat">
           <b>{spec.stats.byStatus.planned ?? 0}</b>
-          <span>planned, no screen yet</span>
+          <span>built, no Zamu screen yet</span>
         </li>
         <li className="stat">
           <b>{spec.stats.schemas}</b>

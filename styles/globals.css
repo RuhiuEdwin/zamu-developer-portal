@@ -746,6 +746,25 @@ a.card:hover {
   margin: 0;
   overflow-wrap: anywhere;
 }
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 16px 0 24px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  font-size: 14px;
+}
+.facts dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .schema {
   list-style: none;
   font-size: 14px;
@@ -905,6 +924,13 @@ a.card:hover {
     gap: 0;
   }
   .meta dd {
+    margin-bottom: 8px;
+  }
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .facts dd {
     margin-bottom: 8px;
   }
   h2 {

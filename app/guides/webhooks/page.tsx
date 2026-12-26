@@ -23,25 +23,18 @@ export default function Webhooks() {
           Read a booking by its reference to see its <code>status</code> and <code>payment.state</code>. See{' '}
           <Link href="/guides/mpesa-payment-status">Receive M-Pesa payment status</Link>.
         </li>
-        <li>Back off on 429 and keep polling gentle.</li>
+        <li>
+          Back off on 429 and keep polling gentle; see{' '}
+          <Link href="/guides/rate-limits-and-idempotency">rate limits</Link>.
+        </li>
       </ul>
 
-      <h2>What is in the spec that looks like a webhook</h2>
-      <p>These exist, but none is for you to receive:</p>
-      <ul>
-        <li>
-          <strong>Provider callbacks into Zamu</strong>, under <code>/v1/webhooks</code>: Daraja-style result and
-          confirmation routes for M-Pesa and a delivery report route for messages. They are called by the payments and
-          messaging providers, carry a secret token in the path, and are not for integrators. See the{' '}
-          <Link href="/reference/webhooks">Webhooks reference</Link>. Both providers are simulations for now.
-        </li>
-        <li>
-          <strong>One push from Zamu to the shop dashboard</strong>, <code>pushUnmatchedPayment</code>, listed under{' '}
-          <code>webhooks</code> in the spec: when money arrives with no booking, the API posts it to the
-          dashboard&apos;s own address, signed with <code>X-Zamu-Signature</code> (an HMAC-SHA256 of the raw body) and
-          retried with backoff for 24 hours. It is wired to Zamu&apos;s own dashboard, not a general subscription.
-        </li>
-      </ul>
+      <h2>What you will not find here</h2>
+      <p>
+        The API has routes that payment and messaging providers call, and one push from Zamu to its own shop dashboard.
+        They are internal: they are not for integrators to call or receive, and they are not documented on this site.
+        There is no subscription, signing secret or retry schedule for you to configure.
+      </p>
 
       <h2>What to expect later</h2>
       <p>

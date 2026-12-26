@@ -12,11 +12,12 @@ export default function Changelog() {
       <h1>Changelog</h1>
       <p className="lead">
         What changed in the API, newest first. Seeded from the API repository&apos;s history from 31 October to 13
-        November 2026, then kept by hand. Within <code>/v1</code> the API only adds.
+        November 2026, then kept by hand from the API&apos;s decision log. Only what an outside builder can see is
+        listed. Within <code>/v1</code> the API only adds.
       </p>
       <ol className="log">
         {CHANGELOG.map((e) => (
-          <li key={e.date}>
+          <li key={`${e.date}-${e.title}`}>
             <time dateTime={e.date}>{fmt.format(new Date(`${e.date}T00:00:00Z`))}</time>
             <div>
               <h2>{e.title}</h2>

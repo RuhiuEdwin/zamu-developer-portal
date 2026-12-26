@@ -34,10 +34,16 @@ export function Sidebar({ sections }: { sections: NavSection[] }) {
               <ul>
                 {g.items.map((it) => (
                   <li key={it.href}>
-                    <Link href={it.href} aria-current={current(it.href) ? 'page' : undefined}>
-                      <span>{it.label}</span>
-                      {it.count !== undefined ? <span className="n">{it.count}</span> : null}
-                    </Link>
+                    {it.download ? (
+                      <a href={it.href} download>
+                        <span>{it.label}</span>
+                      </a>
+                    ) : (
+                      <Link href={it.href} aria-current={current(it.href) ? 'page' : undefined}>
+                        <span>{it.label}</span>
+                        {it.count !== undefined ? <span className="n">{it.count}</span> : null}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

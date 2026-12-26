@@ -5,14 +5,17 @@ import type { Operation, Spec } from '@/lib/openapi/types';
 import { CodeBlock } from './CodeBlock';
 import { SchemaView } from './SchemaView';
 
-const STATUS_LABEL: Record<string, string> = { 'built-ui': 'Used by an app', planned: 'Planned: no screen yet' };
+const STATUS_LABEL: Record<string, string> = {
+  'built-ui': 'Built. A Zamu app uses it today.',
+  planned: 'Built in the API. No Zamu screen calls it yet.'
+};
 
 export function OperationBadges({ op }: { op: Operation }) {
   return (
     <>
       {op.internal ? <span className="badge b-internal">Internal</span> : null}
       {IN_DEVELOPMENT[op.id] ? <span className="badge b-dev">In development</span> : null}
-      {op.status === 'planned' ? <span className="badge b-planned">Planned</span> : null}
+      {op.status === 'planned' ? <span className="badge b-planned">No screen yet</span> : null}
       {op.idempotent ? <span className="badge b-idem">Idempotency-Key</span> : null}
     </>
   );

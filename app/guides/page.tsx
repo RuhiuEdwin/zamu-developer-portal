@@ -34,6 +34,54 @@ export default function Guides() {
           </Link>
         </li>
         <li>
+          <Link className="card" href="/guides/rate-limits-and-idempotency">
+            <h3>Rate limits and Idempotency-Key</h3>
+            <p>Retry safely, and what a 429 means.</p>
+          </Link>
+        </li>
+        <li>
+          <Link className="card" href="/guides/recurring-bookings">
+            <h3>Recurring bookings</h3>
+            <p>One call books a weekly, fortnightly or monthly series. Studio and Business.</p>
+          </Link>
+        </li>
+        <li>
+          <Link className="card" href="/guides/packages">
+            <h3>Packages</h3>
+            <p>Sessions for a price, recorded as a sale. Studio and Business.</p>
+          </Link>
+        </li>
+        <li>
+          <Link className="card" href="/guides/waitlist">
+            <h3>Waitlist</h3>
+            <p>Offer a freed time to the first client who fits. Studio and Business.</p>
+          </Link>
+        </li>
+        <li>
+          <Link className="card" href="/guides/no-show-protection">
+            <h3>No-show protection</h3>
+            <p>Counts and flags on every plan, a deposit policy on Studio and Business.</p>
+          </Link>
+        </li>
+        <li>
+          <Link className="card" href="/guides/templates">
+            <h3>Templates</h3>
+            <p>Set a shop up from a salon, barber, clinic, consultancy, law or spa preset.</p>
+          </Link>
+        </li>
+        <li>
+          <Link className="card" href="/guides/calendar-feed">
+            <h3>Calendar feed</h3>
+            <p>A private address for Google, Outlook or Apple Calendar.</p>
+          </Link>
+        </li>
+        <li>
+          <Link className="card" href="/guides/whatsapp-booking">
+            <h3>Booking by WhatsApp</h3>
+            <p>A simulation today. Nothing talks to WhatsApp yet.</p>
+          </Link>
+        </li>
+        <li>
           <Link className="card" href="/guides/webhooks">
             <h3>Webhooks</h3>
             <p>Not available yet. What exists and what is planned.</p>

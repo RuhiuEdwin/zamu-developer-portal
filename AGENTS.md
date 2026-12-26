@@ -11,7 +11,7 @@ This version has breaking changes: APIs, conventions, and file structure may all
 A static docs site. Source of truth is `../zamu-backend/openapi.yaml` and `../zamu-backend/docs/{api,api-rules,security,architecture}.md`.
 
 - **Never invent endpoints.** Everything in the reference comes from `spec/openapi.yaml` (a snapshot; refresh with `npm run spec:sync`). Hand-written pages (guides, authentication) may only state what the spec or those docs say. Guide examples use `<OpExample id="operationId" />`, which fails the build if the id is not in the spec.
-- Admin-realm operations are internal: marked, and collapsed by default. Public and shop lead.
+- The admin realm, provider callbacks and support hand-off are not published. `lib/openapi/public.ts` removes them on every build and fails the build on a leak; never add a page or content that names them. Hand-written pages may only use operation ids that are in the published cut.
 - Parts that depend on Tefo (payments) or Senami (messages) are simulations in the API. Keep them marked "in development" via `content/in-development.ts`.
 - Parsing and grouping live in `lib/openapi/` and are covered by `tests/`. Change them test-first.
 - Look: Instrument Serif headings, Figtree interface, brand tokens copied from `../zamu-booking/styles/shared.css`. 375px must work.

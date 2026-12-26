@@ -88,7 +88,8 @@ export const INTERNAL_CODE = 'internal';
 
 export type RateRow = { audience: string; limit: string; keyedBy: string };
 
-// Source: zamu-backend/docs/api.md section 7.
+// Source: zamu-backend/docs/api.md section 7 and the operation texts in openapi.yaml. The staff console's and the
+// provider callbacks' limits are left out: those routes are not published here.
 export const RATE_LIMITS: RateRow[] = [
   { audience: 'public, all routes', limit: '120 requests a minute', keyedBy: 'client IP' },
   { audience: 'public getPublicSlots', limit: '40 a minute', keyedBy: 'client IP' },
@@ -123,7 +124,11 @@ export const RATE_LIMITS: RateRow[] = [
     limit: '10 a minute',
     keyedBy: 'person'
   },
+  {
+    audience: 'public waitlist by code (read, leave, decline, claim)',
+    limit: '120 an hour',
+    keyedBy: 'client IP'
+  },
   { audience: 'shop', limit: '600 a minute; 3,000 a minute for the key', keyedBy: 'actor; key' },
-  { audience: 'admin', limit: '300 a minute; 1,500 a minute for the key', keyedBy: 'actor; key' },
-  { audience: 'webhooks', limit: '30 a minute from an address not in the provider list', keyedBy: 'source IP' }
+  { audience: 'calendar feed file', limit: '120 reads a minute', keyedBy: 'caller address' }
 ];

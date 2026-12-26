@@ -1,10 +1,88 @@
 // Seeded by hand from the git log of zamu-backend (30 commits, 31 Oct to 13 Nov 2026). No author names.
-// Entries from 20 Dec 2026 are written from the refreshed spec, not the git log: the API changes were not yet committed.
+// Entries from 20 Dec 2026 are written from the refreshed spec and the API's decision log, not the git log: the API
+// repository has no commits for them. Their dates are the days the API's migrations and tests for each batch were
+// written (22 Dec for batches A and B, 26 Dec for wave A). Only what an outside builder can see is listed; changes to
+// the staff console and the provider callbacks are left out because those routes are not published here.
 // Add new entries at the top. Keep to what the API does, in plain words.
 
 export type ChangelogEntry = { date: string; title: string; summary: string; items: string[] };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    date: '2026-12-26',
+    title: 'Documentation brought up to date',
+    summary:
+      'This site now shows the public and shop parts of the API as they are today: 130 of the 233 operations, with the plan terms and feature guides.',
+    items: [
+      'The reference is built from the current spec. The whole API has 233 operations (162 on 20 Dec). The other 103 serve the Zamu staff console, the staff hand-off into a shop and the payment and messaging providers; they are not for outside builders and are no longer published here.',
+      'openapi.yaml can be downloaded. It is the same public cut of the spec that the reference is built from.',
+      'New guides: rate limits and Idempotency-Key, recurring bookings, packages, waitlist, no-show protection, templates, the calendar feed and booking by WhatsApp (marked as a simulation).',
+      'Plans and fees: Starter is free, Studio is KSh 1,500 a month, Business is KSh 4,000 a month. Zamu takes 1.5% of payments collected (Business 1.2%).',
+      'A page says how to ask for an API key and what to send.',
+      'The booking guide now describes the per-person price model: show prices[personId], and read priceDue and depositDue on the booking.',
+      'The reference no longer says "planned" for operations that are built: they say "No screen yet" when no Zamu app calls them.'
+    ]
+  },
+  {
+    date: '2026-12-26',
+    title: 'Fixes to packages, clients, the calendar feed, reminders and the waitlist',
+    summary: 'A tidy-up after the second audit. No new operations.',
+    items: [
+      "Merging two clients moves the folded client's packages (with their session history) and recurring series to the kept client. Before, they were deleted with the folded client.",
+      'A booking cannot spend two packages: asking to complete or book with a second package answers 409 and spends nothing. Asking again for the package that already paid changes nothing, even after that package has expired.',
+      'sellClientPackage honours Idempotency-Key: the same key and sale returns the first answer, a different sale with the same key is 409 idempotency_conflict.',
+      'updatePackage ignores fields that are missing or null instead of blanking them.',
+      'The client data export now carries flagged, flag_source, flag_note and flagged_at.',
+      'A calendar feed is served only while its person is active and the shop is on trial or active. Deactivating a person removes their feed; reactivating does not bring the old address back, so make a new one.',
+      'A header or token with non-ASCII characters is now answered 401 or 404 instead of 500.',
+      'The reminder job now reaches every booking that is due, not only the first 200.',
+      'Leaving the waitlist when an offer has just lapsed still passes the time on to the next waiter. The public waitlist code routes (read, leave, decline, claim) are limited to 120 an hour per address.',
+      'Template hours now apply to a shop that has only the opening hours sign-up wrote, unless the owner has saved hours since.'
+    ]
+  },
+  {
+    date: '2026-12-22',
+    title: 'Batch B: recurring bookings, packages, templates, calendar feed and WhatsApp booking',
+    summary:
+      'Five new groups in the shop realm. Operations are built in the API; the reference marks those no Zamu screen calls yet.',
+    items: [
+      'Recurring bookings: createBookingSeries books the same time weekly, fortnightly or monthly, up to 26 visits, with on_conflict skip or fail_all. getBookingSeries, listBookingSeries and cancelBookingSeries read and cancel. Studio and Business; staff only, no public flow.',
+      'Packages: createPackage, updatePackage, listPackages, sellClientPackage, listClientPackages, getClientPackage and voidClientPackage. A sale is a record only: nothing is charged. A client sees their balance by booking code. Studio and Business define and sell.',
+      'Templates: listTemplates and applyTemplate set a shop up from salon, barber, clinic_lite, consultancy, law or spa. Applying is owner only and never deletes anything.',
+      'Calendar feed: getCalendarFeed, createCalendarFeed and revokeCalendarFeed manage one private ICS address per person, and getCalendarFeedFile serves it with no key. Read only and one way. Every plan.',
+      'Booking by WhatsApp: getWhatsappBooking, saveWhatsappBooking and replayWhatsappConversation. This is a simulation: nothing talks to WhatsApp yet. Studio and Business.',
+      'Review nudge: the review request after a visit is a reminder setting (review_nudge, review_delay_hours). A client record carries days_since_last_visit and rebook, read only.',
+      'GET /slots takes ignoreBookingId (staff only), so a reschedule is offered where the booking already sits. Bulk booking actions take notify for a cancel. Plan terms carry max_intake_questions.'
+    ]
+  },
+  {
+    date: '2026-12-22',
+    title: 'Batch A: no-show protection, waitlist, reminders and more',
+    summary: 'Waitlist and no-show rules, reminder settings, intake questions, review replies and client tools.',
+    items: [
+      'No-show protection: every plan counts no-shows per client and can flag a client by hand (setClientFlag). Studio and Business also get getNoShowPolicy and saveNoShowPolicy: a deposit for first-time or flagged clients and an automatic flag after N no-shows. The fee note is words only; nothing is charged. A booking says why a deposit was asked in depositReason.',
+      'Waitlist: a client joins (joinPublicWaitlist), sees the entry and any offer, claims or declines it, or leaves. When a time frees, the first waiter that fits is offered it for 30 minutes. Studio and Business; on any other shop the public join answers 404. Shops use listWaitlist and removeWaitlistEntry.',
+      "Reminder settings: reminders off, 24h or 2h, and a confirmation switch on every plan; both times and a channel choice on Studio and Business. A manual reminder over the month's number is 402 with quota: reminders.",
+      'Intake questions: shops create, change and delete their booking questions (3 on Starter, 12 on Studio and Business). The public page shows only active ones.',
+      'Reviews: a shop lists its reviews, answers one (Studio and Business), removes its answer, or reports one to Zamu. A shop cannot hide a review.',
+      "Clients and team: edit and merge clients, reactivate a person, send an invitation again, and hand a person's upcoming bookings to someone else.",
+      'Staff GET /slots and GET /availability ignore lead time and allow switched-off services, for ranges of up to 14 days. A staff cancel takes notify. Blocks carry leave_type. Payment rows carry service.',
+      'Idempotency-Key is honoured on the public review POST and the public booking PATCH. The public shop list gives each person a slug.'
+    ]
+  },
+  {
+    date: '2026-12-22',
+    title: 'Per-person prices, shop hours first, and audit fixes',
+    summary: "The price a client sees is the price they are charged, and the shop's opening hours always win.",
+    items: [
+      'Each service on the public shop page carries prices: what each person charges, by person id. A booking is charged that amount. price stays as the shop-wide figure. A booking now carries priceDue and depositDue, the amounts stored on it.',
+      'A booking request that lacks an answer to a required question, or sends one over its length, is refused 422 with the field intake.<key>. Answers are never cut short.',
+      "The shop's opening hours always cap a person's own hours: a day the shop is closed has no times for anyone, and staff bookings follow the same rule.",
+      'X-Zamu-Epoch is required on every shop request: a missing header is 401, like a stale one.',
+      'A cancel takes an optional refund flag. Asking to refund without the refunds permission is 403.',
+      "A client's data can be exported (exportClientData, owner only) and erasing a client now reaches every table that holds their data."
+    ]
+  },
   {
     date: '2026-12-20',
     title: 'Opening hours, logo, CSV exports and verification documents',

@@ -60,6 +60,10 @@ export function curlFor(op: Operation, spec: Pick<Spec, 'components' | 'servers'
     const value = h.name === 'X-Zamu-Actor' ? '$ZAMU_ACTOR_ID' : sampleParam(h, spec.components);
     lines.push(`-H "${h.name}: ${value}"`);
   }
+  // Every shop call names the person and the session they are on (see Authentication). The spec marks the epoch header
+  // optional only because a support session may leave it out, so it is added here.
+  if (scheme === 'ShopKey' && !op.parameters.some((p) => p.in === 'header' && p.name === 'X-Zamu-Epoch' && p.required))
+    lines.push('-H "X-Zamu-Epoch: $ZAMU_SESSION_EPOCH"');
   if (op.body && op.body.schema.format === 'binary') {
     // A file upload: the picture or document is the whole body, sent as it is.
     lines.push(`-H "Content-Type: ${op.body.contentType}"`);

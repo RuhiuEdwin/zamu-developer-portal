@@ -55,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Search />
             <nav className="top-links" aria-label="Primary">
               <Link href="/reference">Reference</Link>
+              <Link href="/request-access">Get a key</Link>
               <Link href="/changelog" className="hide-sm">
                 Changelog
               </Link>
@@ -70,7 +71,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="foot">
           <div className="foot-in">
             <span>
-              Zamu API {spec.version} · OpenAPI {spec.openapi} · {spec.stats.operations} operations
+              Zamu API {spec.version} · OpenAPI {spec.openapi} · {spec.stats.operations} operations ·{' '}
+              <a href="/openapi.yaml" download>
+                openapi.yaml
+              </a>
             </span>
             <span>Zamu never holds the money: payments go straight to each shop&apos;s own till.</span>
           </div>

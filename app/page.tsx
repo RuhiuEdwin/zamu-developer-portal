@@ -1,19 +1,20 @@
 import Link from 'next/link';
 import { Callout } from '@/components/Callout';
 import { CodeBlock } from '@/components/CodeBlock';
-import { getSpec } from '@/lib/spec';
+import { getSpec, getSpecCounts } from '@/lib/spec';
 
 export default function Overview() {
   const spec = getSpec();
   const s = spec.stats;
+  const counts = getSpecCounts();
   return (
     <div className="prose">
       <p className="eyebrow">Zamu API {spec.version}</p>
       <h1>Build on Zamu</h1>
       <p className="lead">
         Zamu is online booking, a front desk and M-Pesa payments for service businesses in Kenya. The API behind it has
-        three audiences, each with its own key and its own address space. This site documents all of it, straight from
-        the API&apos;s own spec.
+        two audiences for outside builders, each with its own key and its own address space. This site documents them,
+        straight from the API&apos;s own spec.
       </p>
       <div className="row">
         <Link className="btn btn-primary" href="/guides/take-a-booking">
@@ -22,9 +23,12 @@ export default function Overview() {
         <Link className="btn" href="/reference">
           API reference
         </Link>
-        <Link className="btn" href="/authentication">
-          Authentication
+        <Link className="btn" href="/request-access">
+          Request a key
         </Link>
+        <a className="btn" href="/openapi.yaml" download>
+          Download openapi.yaml
+        </a>
       </div>
 
       <ul className="stats">
@@ -41,10 +45,15 @@ export default function Overview() {
           <span>shop (dashboard)</span>
         </li>
         <li className="stat">
-          <b>{s.byRealm.admin}</b>
-          <span>admin (internal)</span>
+          <b>{counts.total}</b>
+          <span>in the whole API</span>
         </li>
       </ul>
+      <p className="muted small">
+        {counts.published} of the API&apos;s {counts.total} operations are documented here. The other {counts.hidden}{' '}
+        serve the Zamu staff console, the staff hand-off into a shop and the payment and messaging providers&apos;
+        callbacks. They are not part of what outside builders use, and they are not published.
+      </p>
 
       <h2>How the API is used</h2>
       <p>
@@ -54,7 +63,7 @@ export default function Overview() {
       </p>
       <p>
         There is no endpoint that creates keys. Zamu creates one key per app and environment. If you want to build
-        against the public realm from your own server, ask Zamu for a public key.
+        against the public realm from your own server, <Link href="/request-access">ask Zamu for a public key</Link>.
       </p>
 
       <h2>Where to start</h2>
@@ -72,9 +81,15 @@ export default function Overview() {
           </Link>
         </li>
         <li>
-          <Link className="card" href="/realms">
-            <h3>Realms</h3>
-            <p>Public, shop and admin: what each namespace is for and who calls it.</p>
+          <Link className="card" href="/plans">
+            <h3>Plans and fees</h3>
+            <p>Starter, Studio and Business: prices, the share on payments, and what each plan lets the API do.</p>
+          </Link>
+        </li>
+        <li>
+          <Link className="card" href="/guides">
+            <h3>Feature guides</h3>
+            <p>Recurring bookings, packages, waitlist, no-show protection, templates, calendar feed and WhatsApp.</p>
           </Link>
         </li>
         <li>

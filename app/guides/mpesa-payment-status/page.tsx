@@ -43,7 +43,8 @@ export default function MpesaStatus() {
       <p>
         Each shop is paid into its own till. Zamu records and reconciles what arrived; it does not hold shop money.
         Refunds and payouts to team members move from the shop&apos;s own account, never Zamu&apos;s. Zamu&apos;s share
-        on a collection is a percentage set by the shop&apos;s plan.
+        on a collection is 1.5% of the payment (Business: 1.2%), set by the shop&apos;s plan; see{' '}
+        <Link href="/plans">Plans and fees</Link>.
       </p>
       <p>
         <strong>Nothing but a verified provider callback ever marks a payment paid.</strong> No endpoint, flag or admin

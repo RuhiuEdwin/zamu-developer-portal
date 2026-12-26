@@ -5,6 +5,8 @@ import { parseSpec, realmOf, slugify, resolveRef } from '@/lib/openapi/parse';
 import { describeSchema, exampleFor } from '@/lib/openapi/example';
 import { curlFor } from '@/lib/openapi/curl';
 import { buildSearchIndex, searchIndex } from '@/lib/openapi/search';
+import { HIDDEN_TAGS, assertNoLeaks, fullOperationCount, publicDocument, publicSpecText } from '@/lib/openapi/public';
+import { parse as parseYaml } from 'yaml';
 import { IN_DEVELOPMENT } from '@/content/in-development';
 import { ERRORS, INTERNAL_CODE } from '@/content/errors';
 
@@ -72,7 +74,10 @@ components:
         kids: { type: array, items: { $ref: '#/components/schemas/Thing' } }
 `;
 
-const real = parseSpec(readFileSync(path.join(process.cwd(), 'spec', 'openapi.yaml'), 'utf8'));
+const fullText = readFileSync(path.join(process.cwd(), 'spec', 'openapi.yaml'), 'utf8');
+// What the site shows and serves is the public cut of the snapshot.
+const real = parseSpec(publicSpecText(fullText));
+const full = parseSpec(fullText);
 
 describe('parseSpec on a small document', () => {
   const spec = parseSpec(fixture);
@@ -130,6 +135,7 @@ describe('helpers', () => {
     expect(realmOf('/v1/shops/{shopId}/clients')).toBe('shop');
     expect(realmOf('/v1/admin/cases')).toBe('admin');
     expect(realmOf('/v1/webhooks/daraja/{token}/stk')).toBe('callbacks');
+    expect(realmOf('/v1/calendar/{file}')).toBe('shop');
     expect(() => realmOf('/v2/x')).toThrow();
   });
   it('slugifies tags', () => {
@@ -161,6 +167,16 @@ describe('curl examples', () => {
     expect(cmd).toContain('Authorization: Bearer $ZAMU_ADMIN_KEY');
     expect(cmd).toContain('Idempotency-Key: ');
     expect(cmd).toContain('"name": "Chair"');
+  });
+  it('sends the session epoch on shop calls and not on public ones', () => {
+    const shop = real.operations.find((o) => o.id === 'listBookingSeries')!;
+    expect(curlFor(shop, real)).toContain('X-Zamu-Epoch: $ZAMU_SESSION_EPOCH');
+    expect(
+      curlFor(
+        real.operations.find((o) => o.id === 'getPublicShop')!,
+        real
+      )
+    ).not.toContain('X-Zamu-Epoch');
   });
   it('fills path parameters and leaves optional headers out', () => {
     const cmd = curlFor(spec.operations[0], spec);
@@ -224,20 +240,84 @@ describe('search', () => {
   });
 });
 
+describe('the public cut of the spec snapshot', () => {
+  it('counts the whole API and what is published', () => {
+    expect(fullOperationCount(fullText)).toBeGreaterThanOrEqual(233);
+    expect(full.stats.operations).toBe(fullOperationCount(fullText));
+  });
+  it('publishes no admin and no callback operations, and only known realms', () => {
+    expect(real.operations.some((o) => o.realm === 'admin' || o.realm === 'callbacks')).toBe(false);
+    expect(real.operations.every((o) => ['public', 'shop', 'auth', 'system'].includes(o.realm))).toBe(true);
+    const hiddenTagged = full.operations.filter(
+      (o) => HIDDEN_TAGS.includes(o.tag) && o.realm !== 'admin' && o.realm !== 'callbacks'
+    ).length;
+    expect(hiddenTagged).toBeGreaterThan(0);
+    expect(real.stats.operations).toBe(
+      full.stats.operations - (full.stats.byRealm.admin ?? 0) - (full.stats.byRealm.callbacks ?? 0) - hiddenTagged
+    );
+    expect(real.operations.some((o) => HIDDEN_TAGS.includes(o.tag))).toBe(false);
+  });
+  it('keeps the new feature groups and the calendar file together', () => {
+    const names = real.tags.map((t) => t.name);
+    for (const n of [
+      'Shop: Recurring bookings',
+      'Shop: Packages',
+      'Shop: Templates',
+      'Shop: WhatsApp booking',
+      'Shop: Calendar'
+    ])
+      expect(names, n).toContain(n);
+    const feed = real.operations.find((o) => o.id === 'getCalendarFeedFile')!;
+    expect(feed.tag).toBe('Shop: Calendar');
+    expect(feed.realm).toBe('shop');
+  });
+  it('leaves nothing private in the text it serves', () => {
+    const text = publicSpecText(fullText);
+    expect(text).not.toMatch(/\/v1\/admin|AdminKey|CALLBACK_PATH_TOKEN|DARAJA_CALLBACK_SECRET|WHATSAPP_WEBHOOK_SECRET/);
+    expect(text).not.toMatch(/impersonat|X-Zamu-Imp/i);
+    expect(text).not.toMatch(/localhost/);
+    const doc = parseYaml(text) as {
+      webhooks?: unknown;
+      tags: { name: string }[];
+      components: { securitySchemes: object };
+    };
+    expect(doc.webhooks).toBeUndefined();
+    expect(doc.tags.some((t) => /^Admin:|^Webhooks$/.test(t.name))).toBe(false);
+    expect(Object.keys(doc.components.securitySchemes)).toEqual(['PublicKey', 'ShopKey']);
+  });
+  it('drops components only the hidden operations used, and none that are still used', () => {
+    const doc = parseYaml(publicSpecText(fullText)) as { components: { schemas: Record<string, unknown> } };
+    const raw = parseYaml(fullText) as { components: { schemas: Record<string, unknown> } };
+    expect(Object.keys(doc.components.schemas).length).toBeLessThan(Object.keys(raw.components.schemas).length);
+    // Every reference in the public text resolves (parseSpec resolves parameters and responses; schemas are checked here).
+    const refs = [...publicSpecText(fullText).matchAll(/#\/components\/schemas\/([A-Za-z0-9_]+)/g)].map((m) => m[1]);
+    for (const r of refs) expect(doc.components.schemas[r], r).toBeDefined();
+  });
+  it('does not change the document it is given', () => {
+    const raw = parseYaml(fullText) as Record<string, unknown>;
+    const before = JSON.stringify(raw);
+    publicDocument(raw);
+    expect(JSON.stringify(raw)).toBe(before);
+  });
+  it('stops the build when something private is left in', () => {
+    expect(() => assertNoLeaks({ paths: { '/x': { description: 'see /v1/admin/shops' } } })).toThrow(/still contains/);
+    expect(() => assertNoLeaks({ paths: { '/x': { description: 'fine' } } })).not.toThrow();
+  });
+});
+
 describe('the real spec snapshot', () => {
-  it('has the documented operation counts', () => {
-    expect(real.stats.operations).toBe(162);
-    expect(real.stats.byStatus).toEqual({ 'built-ui': 162 });
-    expect(real.stats.byRealm).toEqual({ public: 10, shop: 66, auth: 6, callbacks: 7, system: 2, admin: 71 });
+  it('has the counts the site shows', () => {
+    // Lower bounds, so a sync that adds operations does not break the suite; the sums must always agree.
+    expect(real.stats.operations).toBeGreaterThanOrEqual(130);
+    expect(Object.values(real.stats.byStatus).reduce((a, b) => a + b, 0)).toBe(real.stats.operations);
+    expect(Object.keys(real.stats.byStatus).sort()).toEqual(['built-ui', 'planned']);
+    expect(Object.keys(real.stats.byRealm).sort()).toEqual(['auth', 'public', 'shop', 'system']);
+    expect(real.stats.byRealm.public).toBeGreaterThanOrEqual(16);
   });
   it('puts every tag in exactly one realm and every operation in its tag group', () => {
     for (const t of real.tags) expect(new Set(t.operations.map((o) => o.realm)).size).toBe(1);
     expect(real.tags.reduce((n, t) => n + t.operations.length, 0)).toBe(real.stats.operations);
-    expect(real.tags).toHaveLength(25);
-  });
-  it('marks every admin operation internal and nothing else', () => {
-    expect(real.operations.filter((o) => o.internal).every((o) => o.realm === 'admin')).toBe(true);
-    expect(real.operations.filter((o) => o.realm === 'admin').every((o) => o.internal)).toBe(true);
+    expect(real.tags.length).toBeGreaterThanOrEqual(17);
   });
   it('gives every operation a permission, an audit action, a unique slug-able tag and a curl example', () => {
     for (const o of real.operations) {
@@ -246,15 +326,15 @@ describe('the real spec snapshot', () => {
       expect(curlFor(o, real), o.id).toContain('curl');
     }
   });
-  it('requires a key for every non-callback operation and none for callbacks, health and the public logo image', () => {
-    // An image tag cannot send a header, so the public logo is the one keyless operation outside callbacks and health.
-    const keyless = new Set(['getPublicShopLogo']);
+  it('requires a key for every operation except health, the public logo image and the calendar file', () => {
+    // An image tag cannot send a header, and a calendar app cannot either: the address is the credential.
+    const keyless = new Set(['getPublicShopLogo', 'getCalendarFeedFile']);
     for (const o of real.operations) {
-      if (o.realm === 'callbacks' || o.realm === 'system' || keyless.has(o.id)) expect(o.security, o.id).toEqual([]);
+      if (o.realm === 'system' || keyless.has(o.id)) expect(o.security, o.id).toEqual([]);
       else expect(o.security.length, o.id).toBeGreaterThan(0);
     }
   });
-  it('only marks operations in development that exist in the spec', () => {
+  it('only marks operations in development that are published', () => {
     for (const id of Object.keys(IN_DEVELOPMENT))
       expect(
         real.operations.some((o) => o.id === id),
@@ -268,6 +348,6 @@ describe('the real spec snapshot', () => {
     expect(codes).not.toContain(INTERNAL_CODE);
   });
   it('builds a search index entry per operation', () => {
-    expect(buildSearchIndex(real)).toHaveLength(162);
+    expect(buildSearchIndex(real)).toHaveLength(real.stats.operations);
   });
 });

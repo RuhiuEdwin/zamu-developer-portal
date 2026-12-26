@@ -14,7 +14,7 @@ const API = 'https://api.zamu.co.ke';
 const headers = { Authorization: \`Bearer \${process.env.ZAMU_PUBLIC_KEY}\`, 'Content-Type': 'application/json' };
 
 const shop = await (await fetch(\`\${API}/v1/public/shops/fade-factory\`, { headers })).json();
-const service = shop.services[0];            // service.id, service.mins, service.price, service.who
+const service = shop.services[0];            // service.id, service.mins, service.prices (by person id), service.who
 const date = '2026-10-31';
 
 const { slots, reason } = await (
@@ -61,10 +61,17 @@ export default function TakeABooking() {
           <h3>Read the shop</h3>
           <p>
             The shop&apos;s page data gives you what you need to build a form: its <code>services</code> (each with{' '}
-            <code>id</code>, <code>mins</code>, <code>price</code> as one number or a range, an optional{' '}
-            <code>deposit</code> and <code>who</code>, the ids of people who do it), its <code>team</code>, its intake
-            questions, and its <code>policy</code> (<code>cancelHours</code>, <code>leadMinutes</code>). A suspended
-            shop answers 404.
+            <code>id</code>, <code>mins</code>, <code>price</code>, an optional <code>deposit</code> and{' '}
+            <code>who</code>, the ids of people who do it), its <code>team</code>, its intake questions, and its{' '}
+            <code>policy</code> (<code>cancelHours</code>, <code>leadMinutes</code>). A suspended shop answers 404.
+          </p>
+          <p>
+            <strong>Show the price a person charges.</strong> <code>prices</code> maps each person id to what that
+            person charges for the service: their own price where the shop set one, else the shop price (the midpoint of
+            a range, rounded to 50). A booking is charged that amount, not <code>service.price</code>, which stays as
+            the shop-wide figure. Once a person is chosen show <code>prices[personId]</code>; for <code>any</code> show
+            a single price only when every person agrees. The booking you get back carries <code>priceDue</code> and{' '}
+            <code>depositDue</code>, the amounts actually stored on it.
           </p>
           <OpExample id="getPublicShop" />
         </li>
@@ -144,9 +151,9 @@ export default function TakeABooking() {
                     429 <code>rate_limited</code>
                   </td>
                   <td>
-                    Over 120 requests a minute or 120 bookings an hour per client address, or 6 bookings an hour per
-                    phone number (the 7th is refused). Send the client&apos;s address as <code>X-Forwarded-For</code> if
-                    your key is allowed to.
+                    Over 120 requests a minute or 120 bookings an hour per address, or 6 bookings an hour per phone
+                    number (the 7th is refused). See <Link href="/guides/rate-limits-and-idempotency">rate limits</Link>
+                    .
                   </td>
                   <td>
                     Wait <code>retryAfter</code> seconds.

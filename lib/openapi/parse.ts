@@ -49,6 +49,8 @@ const REALM_INFO: Record<Realm, { label: string; blurb: string; internal: boolea
 export function realmOf(path: string): Realm {
   if (path.startsWith('/v1/public')) return 'public';
   if (path.startsWith('/v1/shops')) return 'shop';
+  // The private calendar file is read with the address as the only credential; it belongs with the shop's calendar feed.
+  if (path.startsWith('/v1/calendar/')) return 'shop';
   if (path.startsWith('/v1/admin')) return 'admin';
   if (path.startsWith('/v1/auth')) return 'auth';
   if (path.startsWith('/v1/webhooks')) return 'callbacks';

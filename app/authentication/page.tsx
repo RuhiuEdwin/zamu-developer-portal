@@ -15,8 +15,8 @@ export default function Authentication() {
       <p className="eyebrow">Start</p>
       <h1>Authentication</h1>
       <p className="lead">
-        Every call except health checks, provider callbacks and the public logo image carries a bearer key. In the shop
-        and admin realms it also names the person who is signed in.
+        Every call except health checks, the public logo image and the private calendar file carries a bearer key. In
+        the shop realm it also names the person who is signed in.
       </p>
 
       <h2 id="keys">API keys, one per audience</h2>
@@ -61,18 +61,6 @@ export default function Authentication() {
               </td>
               <td>The shop dashboard</td>
             </tr>
-            <tr>
-              <td>
-                <code>admin</code> (<code>AdminKey</code>)
-              </td>
-              <td>
-                <code>{'/v1/admin/*'}</code>, <code>{'/v1/auth/*'}</code>
-              </td>
-              <td>
-                <code>X-Zamu-Actor</code>
-              </td>
-              <td>The staff console (internal)</td>
-            </tr>
           </tbody>
         </table>
       </div>
@@ -90,15 +78,17 @@ export default function Authentication() {
           Cross-origin browser calls are not allowed.
         </li>
         <li>Keys rotate every 90 days, with two keys valid during the overlap, and at once if one leaks.</li>
-        <li>The API has no endpoint for creating keys. To get one, ask Zamu. This site cannot issue them.</li>
+        <li>
+          The API has no endpoint for creating keys. To get one, <Link href="/request-access">ask Zamu</Link>. This site
+          cannot issue them.
+        </li>
       </ul>
 
       <h2 id="actor">The actor header</h2>
       <p>
-        In the shop and admin realms the key proves the call comes from the real app. <code>X-Zamu-Actor</code> says who
-        is signed in: a <code>members.id</code> (shop) or an <code>admin_users.id</code> (admin). The API loads that
-        person, checks they are active, and takes their role from the database. A role in a header or body is never
-        read.
+        In the shop realm the key proves the call comes from the real app. <code>X-Zamu-Actor</code> says who is signed
+        in: a <code>members.id</code>. The API loads that person, checks they are active, and takes their role from the
+        database. A role in a header or body is never read.
       </p>
       <CodeBlock
         label="curl"
@@ -110,14 +100,6 @@ export default function Authentication() {
           deactivated, change role or are signed out everywhere (<Link href="/reference/auth">revokeSessions</Link>); a
           stale epoch gets 401.
         </li>
-        <li>
-          <code>X-Zamu-Client-IP</code> is the address of the browser behind the app. The API believes it for shop and
-          admin keys only, for network allowlists, per-address limits and the audit log.
-        </li>
-        <li>
-          <code>X-Zamu-Imp</code> names an active support session. Support sessions are read-only unless the deployment
-          allows assist mode, and every call is audited as <code>support:&lt;admin id&gt;</code>.
-        </li>
       </ul>
       <Callout title="What this trusts">
         The API trusts the app to say which person is calling, then applies that person&apos;s real permissions. Signing
@@ -128,8 +110,10 @@ export default function Authentication() {
       <h2 id="idempotency">Idempotency keys</h2>
       <p>
         <code>Idempotency-Key</code> (8 to 80 characters, a new random value for each user action) is required on every{' '}
-        <code>POST</code> that moves money or sends a message, and on bookings, walk-ins, invitations, imports and
-        broadcasts. The operation page shows <span className="badge b-idem">Idempotency-Key</span> where it applies.
+        <code>POST</code> that moves money or sends a message, and on bookings, walk-ins, invitations, imports,
+        recurring series, package sales and waitlist claims. See{' '}
+        <Link href="/guides/rate-limits-and-idempotency">Rate limits and Idempotency-Key</Link> for retries. The
+        operation page shows <span className="badge b-idem">Idempotency-Key</span> where it applies.
       </p>
       <ul>
         <li>
