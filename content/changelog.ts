@@ -10,6 +10,15 @@ export type ChangelogEntry = { date: string; title: string; summary: string; ite
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-26',
+    title: 'getShopFeatures is served, a problem code for staff sign-in, and a note on unmatched payments',
+    summary: 'Fixes from the third live run (decisions D104 and D105). No new operations.',
+    items: [
+      "getShopFeatures (GET /v1/shops/{shopId}/features) is now really served. It was in the spec but answered 404, so a dashboard read every feature as on. It answers { key: boolean } for every flag, for any signed-in member of the shop whatever their role: the shop's override if it has one, otherwise the flag's switch and rollout. A flag that has not been made is absent from the map; treat an absent key as on. The booking app's key is refused.",
+      'Problem.code has a new value, enrol_required, on a 403 answered only to Zamu staff who have not yet set up an authenticator. The staff console is not published here, so no operation in this reference answers it. It has the same status as forbidden, so a client that checks only 403 behaves as before. See Errors.'
+    ]
+  },
+  {
+    date: '2026-12-26',
     title: 'Paging on every list, empty JSON bodies, shop status and rescheduling your own slot',
     summary: 'Fixes from the second live run (decisions D97 to D103). No new operations.',
     items: [
@@ -137,7 +146,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Reports now show refunded and forfeited deposits. Seats are counted from team members.',
       'Whole-shilling M-Pesa amounts are recorded as given. All plans are returned from the plans list.',
       'A shop can opt in to showing a phone number on its booking page.',
-      'Support sessions: each hand-off link has its own id. Suspended shops cannot sign in. Unmatched payments stay visible until handled.',
+      'Suspended shops cannot sign in. Unmatched payments stay visible until handled.',
       'A local development hook settles a sent refund the way the provider callback would. It is for local work only.',
       'Added a demo seed and removed dead code.'
     ]
@@ -205,7 +214,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Shop data: settings, brand, team, services, blocked time, clients and the dashboard snapshot.',
       'The booking engine: free times, bookings, the walk-in line and the public realm.',
       'Money behind a provider-neutral port, with a placeholder until a provider is connected.',
-      'The admin console API: shops, partners, staff, cases, payments, refunds, verification, flags, audit and support sessions. Consent preview for support access.'
+      'The admin console API: shops, partners, staff, cases, payments, refunds, verification, flags and audit.'
     ]
   }
 ];

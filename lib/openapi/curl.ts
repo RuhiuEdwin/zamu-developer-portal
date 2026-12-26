@@ -61,7 +61,7 @@ export function curlFor(op: Operation, spec: Pick<Spec, 'components' | 'servers'
     lines.push(`-H "${h.name}: ${value}"`);
   }
   // Every shop call names the person and the session they are on (see Authentication). The spec marks the epoch header
-  // optional only because a support session may leave it out, so it is added here.
+  // optional only in the spec, so it is added here.
   if (scheme === 'ShopKey' && !op.parameters.some((p) => p.in === 'header' && p.name === 'X-Zamu-Epoch' && p.required))
     lines.push('-H "X-Zamu-Epoch: $ZAMU_SESSION_EPOCH"');
   if (op.body && op.body.schema.format === 'binary') {

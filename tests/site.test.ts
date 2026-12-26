@@ -27,6 +27,13 @@ describe('docs pages', () => {
       expect(plans).toContain(text);
   });
 
+  it('names no support session or support access page in any page or content file', () => {
+    const files = [...pagesUnder(path.join(root, 'app')), ...pagesUnder(path.join(root, 'content'))].filter((f) =>
+      /\.(tsx?|json)$/.test(f)
+    );
+    for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(/support access|support[ -]sessions?/i);
+  });
+
   it('publishes no staff-console path or callback secret name in any page or content file', () => {
     const files = [...pagesUnder(path.join(root, 'app')), ...pagesUnder(path.join(root, 'content'))].filter((f) =>
       /\.(tsx?|json)$/.test(f)

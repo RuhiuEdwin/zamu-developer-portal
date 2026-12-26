@@ -5777,7 +5777,7 @@ paths:
       tags:
         - "Admin: Payments"
       summary: Match to the best guess
-      description: "A second call on an already matched payment answers already_matched: true, changes nothing and logs nothing. A dismissed one answers 409."
+      description: "The payment shows its best guess with the client (first name and last initial only), the service and the start time, so the dialog can name the booking. A second call on an already matched payment answers already_matched: true, changes nothing and logs nothing. A dismissed one answers 409."
       parameters:
         - name: paymentId
           in: path
@@ -5809,7 +5809,10 @@ paths:
                       shop_id: 2c1b8f7e-1f50-4c63-8f8f-6d1b0c3e0a11
                       guess:
                         booking_id: f1c5b2aa-6e0e-4c16-8b0c-0d2d3a9a7e55
-                        label: Collins Rotich, 10:40 haircut
+                        label: Best guess
+                        client_name: Collins R.
+                        service: Haircut
+                        starts_at: 2026-10-30T07:40:00Z
                       conf: 92
                       state: matched
                       matched_to: Collins Rotich, 10:40 haircut
@@ -12212,7 +12215,7 @@ components:
                 plan: Starter
                 upgrade_to: Studio
     Forbidden:
-      description: The person's role does not allow this. A partner asking about another partner's shop gets NotFound, never this.
+      description: "The person's role does not allow this. A partner asking about another partner's shop gets NotFound, never this. On an admin operation the same status can also mean `code: \"enrol_required\"`: the staff sign-in is inside its enrolment window and may only set an authenticator up (D104)."
       content:
         application/problem+json:
           schema:
@@ -12226,6 +12229,14 @@ components:
                 detail: You do not have permission to do that.
                 message: You do not have permission to do that.
                 code: forbidden
+            enrol_required:
+              value:
+                type: https://api.zamu.co.ke/problems/enrol_required
+                title: Set up your authenticator first
+                status: 403
+                detail: Set up your authenticator app first. Until then this sign-in can only be used for that.
+                message: Set up your authenticator app first. Until then this sign-in can only be used for that.
+                code: enrol_required
     NotFound:
       description: No such thing, or not yours to know about.
       content:
@@ -12385,6 +12396,7 @@ components:
             - validation_failed
             - unauthorized
             - forbidden
+            - enrol_required
             - not_found
             - conflict
             - slot_taken
@@ -18409,6 +18421,18 @@ components:
                 - type: "null"
             label:
               type: string
+            client_name:
+              type: string
+              description: "Only when the guessed booking exists: first name and last initial (Wanjiku K.), never a phone or email."
+            service:
+              type: string
+              description: "Only when the guessed booking exists: the service name."
+            starts_at:
+              oneOf:
+                - type: string
+                  format: date-time
+                  description: ISO 8601, UTC.
+                - type: "null"
           required:
             - booking_id
             - label

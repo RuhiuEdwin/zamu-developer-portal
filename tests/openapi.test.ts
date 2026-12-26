@@ -370,6 +370,19 @@ describe('the real spec snapshot', () => {
     expect(shop.properties?.status.enum).toEqual(['pending', 'trial', 'active', 'suspended']);
     expect(shop.required).toContain('status');
   });
+  it('scrubs support-session wording at build time and fails the build if any survives', () => {
+    const text = publicSpecText(fullText);
+    expect(text).not.toMatch(/support access|support[ -]sessions?/i);
+    const audit = real.operations.find((o) => o.id === 'listShopAudit')!;
+    expect(audit.description ?? '').toContain('Ids only, no client details.');
+    expect(() => assertNoLeaks({ info: { description: 'see the Support access page' } })).toThrow(/Support access/i);
+    expect(() => assertNoLeaks({ info: { description: 'Not available in a support session.' } })).toThrow();
+  });
+  it('keeps enrol_required in the Problem code enum but out of the shop 403 text', () => {
+    const text = publicSpecText(fullText);
+    expect(text).toMatch(/- enrol_required/);
+    expect(text).not.toMatch(/enrolment window|On an admin operation|Set up your authenticator/);
+  });
   it('keeps the guides to the published cut: hidden things stay out of the text', () => {
     const text = publicSpecText(fullText);
     expect(text).not.toMatch(/X-Zamu-Forward-Secret|CLIENT_IP_FORWARD_SECRETS|X-Zamu-Client-IP/i);

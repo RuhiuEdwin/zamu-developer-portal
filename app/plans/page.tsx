@@ -113,6 +113,16 @@ export default function Plans() {
         <code>upgrade_to</code>, except where noted (the public waitlist hides the plan and answers 404). See{' '}
         <Link href="/authentication#plan-limit">plan limits</Link>.
       </p>
+      <p>
+        To ask which features are on for a shop before you call them, read{' '}
+        <Link href="/reference/shop-overview#getShopFeatures">
+          <code>getShopFeatures</code>
+        </Link>{' '}
+        (<code>GET /v1/shops/{'{shopId}'}/features</code>). It answers <code>{'{ key: boolean }'}</code> for the
+        signed-in member of the shop, whatever their role: the shop&apos;s own override if it has one, otherwise the
+        flag&apos;s switch and rollout. A feature that is not in the map has not been made yet; treat an absent key as
+        on. This is separate from the plan: a plan limit still answers 402 when you call the operation.
+      </p>
       <div className="tablewrap">
         <table>
           <thead>

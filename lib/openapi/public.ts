@@ -33,14 +33,25 @@ export const FORBIDDEN_IN_PUBLIC = [
   // The rule for trusting a visitor's address is internal; its header and secret names stay out of the public docs.
   /X-Zamu-Forward-Secret/i,
   /CLIENT_IP_FORWARD_SECRETS/,
-  /X-Zamu-Client-IP/i
+  /X-Zamu-Client-IP/i,
+  // The staff hand-off into a shop is never described in public text, under either of its names.
+  /support access/i,
+  /support[ -]sessions?/i
 ];
 
 /** Wording in public operations that names a deployment setting. Rewritten, not hidden, so the rest of the text stays. */
 const SCRUBS: [RegExp, string][] = [
   [/`?WHATSAPP_SIMULATOR(=\w+)?`?/g, 'a deployment setting'],
   [/ shop and admin request except inside a support session \(X-Zamu-Imp\)/g, ' shop request'],
-  [/\s*A deployment started with ZAMU_ENV=local[^.]*\./g, '']
+  [/\s*A deployment started with ZAMU_ENV=local[^.]*\./g, ''],
+  // Support-session wording: the sentence goes, or the clause that names a support session is cut out of it.
+  [/\s*actor_prefix=support: is how the Support access page[^.]*\./g, ''],
+  [/\s*A support session sees what the owner sees, read-only\./g, ''],
+  [/Owner only, never in a Zamu support session\./g, 'Owner only.'],
+  [/\s*Not available (?:inside|in) (?:a )?(?:Zamu )?support session\./g, ''],
+  [/ and is not in a support session/g, ''],
+  // Only the staff console ever answers this code, and the console is not published. The code stays in the Problem enum.
+  [/\s*On an admin operation the same status can also mean[\s\S]*?\(D104\)\./g, '']
 ];
 
 function scrub(value: unknown): unknown {
@@ -155,6 +166,12 @@ export function publicDocument(source: Raw): Raw {
   const info = rec(doc.info);
   info.summary = PUBLIC_SUMMARY;
   info.description = PUBLIC_DESCRIPTION;
+
+  // Its example belongs to the staff console, which is not published.
+  const forbiddenBody = rec(
+    rec(rec(rec(rec(rec(doc.components).responses).Forbidden).content)['application/problem+json']).examples
+  );
+  delete forbiddenBody.enrol_required;
 
   pruneComponents(doc);
   return scrub(doc) as Raw;

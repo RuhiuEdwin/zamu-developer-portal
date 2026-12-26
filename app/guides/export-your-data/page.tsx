@@ -43,8 +43,7 @@ export default function ExportYourData() {
 
       <Callout title="Before you start">
         You need a <Link href="/authentication#keys">shop key</Link> and the id of the signed-in person for{' '}
-        <code>X-Zamu-Actor</code>. What the file holds depends on that person: a team member gets only their own rows,
-        and an export is not available inside a Zamu support session.
+        <code>X-Zamu-Actor</code>. What the file holds depends on that person: a team member gets only their own rows.
       </Callout>
 
       <h2>The three exports</h2>

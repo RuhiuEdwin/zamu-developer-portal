@@ -23,8 +23,14 @@ export const ERRORS: ErrorRow[] = [
   {
     status: 403,
     code: 'forbidden',
-    when: "The actor's role does not allow it. A support session tried a write it may not. A refund approved by the person who asked for it.",
+    when: "The actor's role does not allow it. A refund approved by the person who asked for it.",
     note: 'Plain words in detail.'
+  },
+  {
+    status: 403,
+    code: 'enrol_required',
+    when: 'Zamu staff only: a staff sign-in that must set up its authenticator before it can do anything else. The staff console is not published here, so no operation in this reference answers it.',
+    note: 'Same status as forbidden, so a client that only checks 403 behaves as before. It is in the Problem.code enum; branch on code.'
   },
   {
     status: 404,
